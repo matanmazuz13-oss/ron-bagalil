@@ -283,7 +283,7 @@ const heDate = (d) => d.split("-").reverse().join(".");
   const close = () => {
     clearTimeout(closeT);
     if (cin && !cout) { cin = null; fill(); }   // an arrival day alone is not kept
-    dp.classList.remove("open"); document.body.classList.remove("no-scroll");
+    dp.classList.remove("open"); if ($(".bk").hidden) document.body.classList.remove("no-scroll");
     setTimeout(() => (dp.hidden = true), 250);
     lastFocus && lastFocus.focus();
   };
@@ -312,6 +312,29 @@ const heDate = (d) => d.split("-").reverse().join(".");
   dp.addEventListener("click", (e) => { if (e.target === dp) close(); });
   addEventListener("keydown", (e) => { if (e.key === "Escape" && !dp.hidden) close(); });
   let w = innerWidth; addEventListener("resize", () => { if ((w <= 700) !== (innerWidth <= 700)) { w = innerWidth; if (!dp.hidden) draw(); } });
+})();
+
+// ---------- "הזמינו עכשיו" opens the contact card ----------
+(() => {
+  const bk = $(".bk"), box = $(".bk-box", bk), inner = $("#contact .narrow"), home = inner.parentNode;
+  let lastFocus = null;
+  const open = (from) => {
+    lastFocus = from;
+    box.appendChild(inner);                       // the same form, moved in: dates and fields stay as filled
+    bk.hidden = false; document.body.classList.add("no-scroll");
+    requestAnimationFrame(() => bk.classList.add("open"));
+    $(".bk-x", bk).focus();
+  };
+  const close = () => {
+    if (bk.hidden) return;
+    bk.classList.remove("open"); document.body.classList.remove("no-scroll");
+    setTimeout(() => { bk.hidden = true; home.appendChild(inner); }, 250);
+    lastFocus && lastFocus.focus();
+  };
+  $$("[data-book]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); open(a); }));
+  $(".bk-x", bk).onclick = close;
+  bk.addEventListener("click", (e) => { if (e.target === bk) close(); });
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && $(".dp").hidden) close(); });
 })();
 
 // ---------- contact form -> WhatsApp ----------
