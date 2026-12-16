@@ -287,7 +287,9 @@ const heDate = (d) => d.split("-").reverse().join(".");
     setTimeout(() => (dp.hidden = true), 250);
     lastFocus && lastFocus.focus();
   };
-  $$(".date-field").forEach((b) => (b.onclick = () => open(b.dataset.dp, b)));
+  $$(".date-field").forEach((b) => b.addEventListener("click", (e) => { e.preventDefault(); open(b.dataset.dp, b); }));
+  // the label text above each field opens it too
+  $$(".form .lbl").forEach((l) => l.addEventListener("click", (e) => { if (!e.target.closest(".date-field")) $(".date-field", l).click(); }));
   months.addEventListener("click", (e) => {
     const b = e.target.closest("button[data-d]"); if (!b || b.disabled) return;
     const d = b.dataset.d;

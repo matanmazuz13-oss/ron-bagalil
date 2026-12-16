@@ -9,7 +9,7 @@ html = (d / "index.html").read_text()
 css = re.sub(r"url\(\.\./fonts/([^)]+)\)",
              lambda m: "url(data:font/woff2;base64," + b64(d / "fonts" / m.group(1)) + ")",
              (d / "css/style.css").read_text())
-html = html.replace('<link rel="stylesheet" href="css/style.css">', "<style>\n" + css + "\n</style>")
+html = re.sub(r'<link rel="stylesheet" href="css/style\.css(\?v=[\w-]+)?">', lambda m: "<style>\n" + css + "\n</style>", html)
 html = re.sub(r'\s*<meta property="og:image"[^>]*>', "", html)
 html = html.replace("img/icon.svg", "data:image/svg+xml;base64," + b64(d / "img/icon.svg"))
 
@@ -23,7 +23,7 @@ html = re.sub(r'url\(img/photos/([\w-]+)\.jpg\)', r'url()" data-bg-photo="\1', h
 fill = ("document.querySelectorAll('[data-src-photo]').forEach(function(e){e.src=__PHOTOS[e.dataset.srcPhoto]});"
         "document.querySelectorAll('[data-bg-photo]').forEach(function(e){e.style.backgroundImage='url('+__PHOTOS[e.dataset.bgPhoto]+')'});")
 html = re.sub(r"(<body[^>]*>)", lambda m: m.group(1) + "\n<script>window.__PHOTOS=" + json.dumps(photos) + ";</script>", html, count=1)
-html = html.replace('<script src="js/main.js"></script>', "<script>\n" + fill + "\n" + main.replace("</script", "<\\/script") + "\n</script>")
+html = re.sub(r'<script src="js/main\.js(\?v=[\w-]+)?"></script>', lambda m: "<script>\n" + fill + "\n" + main.replace("</script", "<\\/script") + "\n</script>", html)
 for leftover in ("img/photos/", 'href="css', 'src="js', "../fonts"):
     assert leftover not in html, leftover
 out = d / "dist" / "ron-bagalil.html"

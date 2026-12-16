@@ -627,3 +627,6 @@ body.cookie-open .book-float{opacity:0;pointer-events:none}
 .area-map{aspect-ratio:16/11}
 @media (max-width:900px){.area-grid{grid-template-columns:1fr;gap:26px}.area-map{aspect-ratio:4/3;max-width:none}}
 @media (max-width:600px){.area-map{aspect-ratio:1/1;max-width:none}}
+/* taps: no double-tap zoom or delay on phones */
+.date-field,.dp button,.form .lbl{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.form .lbl{cursor:pointer}
