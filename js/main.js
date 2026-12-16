@@ -15,7 +15,7 @@ const BIZ = {
 };
 
 // תמונות הפתיחה
-const HERO = ["pool-sunset", "house-pool-night", "lawn-view"];
+const HERO = ["house-pool-night", "pool-sunset"];
 
 // קרוסלת הוילה (פנים) – הכיתובים לפי הכיתובים בדף שלהם, או שם החדר שבתמונה
 const SUITE = [
