@@ -217,12 +217,102 @@ addEventListener("keydown", (e) => { if (!lb.classList.contains("open")) return;
   go(0);
 })();
 
+// ---------- date picker for the contact form (opens on click) ----------
+const DAY = 864e5;
 const iso = (t) => new Date(t).toISOString().slice(0, 10);
+const parse = (d) => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10));
+const heDate = (d) => d.split("-").reverse().join(".");
+(() => {
+  const dp = $(".dp"), root = $(".dp-box", dp), months = $(".cal-months", root), sum = $(".cal-sum", root);
+  const ok = $(".dp-ok", root), clr = $(".cal-clear", root);
+  const MONTHS = ["ינואר", "פברואר", "מרץ", "אפריל", "מאי", "יוני", "יולי", "אוגוסט", "ספטמבר", "אוקטובר", "נובמבר", "דצמבר"];
+  const now = new Date(), first = iso(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
+  const last = iso(Date.UTC(now.getFullYear() + 1, now.getMonth(), now.getDate()));
+  let y = +first.slice(0, 4), m = +first.slice(5, 7) - 1, cin = null, cout = null, lastFocus, closeT;
+  const count = () => (innerWidth <= 700 ? 1 : 2);
+  const monthHtml = (yy, mm) => {
+    const start = Date.UTC(yy, mm, 1), days = new Date(Date.UTC(yy, mm + 1, 0)).getUTCDate(), pad = new Date(start).getUTCDay();
+    let h = `<div class="cal-m"><h3>${MONTHS[mm]} ${yy}</h3><div class="cal-g"><b>א</b><b>ב</b><b>ג</b><b>ד</b><b>ה</b><b>ו</b><b>ש</b>${"<span></span>".repeat(pad)}`;
+    for (let i = 0; i < days; i++) {
+      const d = iso(start + i * DAY), cls = [], out = d < first || d > last;
+      const canOut = cin && !cout && d > cin;
+      if (out) cls.push("off");
+      if (canOut) cls.push("can-out");
+      if (d === cin) cls.push("cin"); if (d === cout) cls.push("cout");
+      if (cin && cout && d > cin && d < cout) cls.push("mid");
+      h += `<button type="button" data-d="${d}" class="${cls.join(" ")}" ${out ? "disabled" : ""} aria-label="${heDate(d)}" aria-pressed="${d === cin || d === cout}">${i + 1}${d === cin ? "<em>הגעה</em>" : d === cout ? "<em>עזיבה</em>" : ""}</button>`;
+    }
+    return h + "</div></div>";
+  };
+  const fill = () => {
+    $("#cin").value = cin || ""; $("#cout").value = cout || "";
+    $$(".date-field").forEach((b) => {
+      const v = b.dataset.dp === "cin" ? cin : cout;
+      $("span", b).textContent = v ? heDate(v) : "בחרו תאריך";
+      b.classList.toggle("has", !!v);
+    });
+  };
+  const draw = () => {
+    let h = "", yy = y, mm = m;
+    for (let k = 0; k < count(); k++) { h += monthHtml(yy, mm); mm++; if (mm > 11) { mm = 0; yy++; } }
+    months.innerHTML = h;
+    $(".cal-prev", root).disabled = `${y}-${String(m + 1).padStart(2, "0")}` <= first.slice(0, 7);
+    $(".cal-next", root).disabled = `${yy}-${String(mm + 1).padStart(2, "0")}` > last.slice(0, 7);
+    const n = cin && cout ? (parse(cout) - parse(cin)) / DAY : 0;
+    sum.innerHTML = !cin ? "" : !cout ? `הגעה: <b>${heDate(cin)}</b> · בחרו תאריך עזיבה`
+      : `הגעה: <b>${heDate(cin)}</b> · עזיבה: <b>${heDate(cout)}</b> · ${n === 1 ? "לילה אחד" : n + " לילות"}`;
+    ok.hidden = !(cin && cout); clr.hidden = !cin;
+    const stIn = $(".st-in", root), stOut = $(".st-out", root);
+    stIn.className = "st-in " + (cin ? "done" : "now");
+    stOut.className = "st-out " + (cout ? "done" : cin ? "now" : "");
+    $("small", stIn).textContent = cin ? heDate(cin) : "בחרו יום";
+    $("small", stOut).textContent = cout ? heDate(cout) : cin ? "עכשיו בחרו יום" : "בחרו יום";
+    root.classList.toggle("picking-out", !!(cin && !cout));
+  };
+  const open = (which, from) => {
+    lastFocus = from; clearTimeout(closeT);
+    if (which === "cin" && cin && cout) { cin = null; cout = null; }   // start over from the arrival day
+    if (which === "cout" && cin) cout = null;
+    const at = (which === "cout" && cin) || cin || first;
+    y = +at.slice(0, 4); m = +at.slice(5, 7) - 1;
+    draw(); fill();
+    dp.hidden = false; document.body.classList.add("no-scroll");
+    requestAnimationFrame(() => dp.classList.add("open"));
+    $(".dp-x", root).focus();
+  };
+  const close = () => {
+    clearTimeout(closeT);
+    if (cin && !cout) { cin = null; fill(); }   // an arrival day alone is not kept
+    dp.classList.remove("open"); document.body.classList.remove("no-scroll");
+    setTimeout(() => (dp.hidden = true), 250);
+    lastFocus && lastFocus.focus();
+  };
+  $$(".date-field").forEach((b) => (b.onclick = () => open(b.dataset.dp, b)));
+  months.addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-d]"); if (!b || b.disabled) return;
+    const d = b.dataset.d;
+    if (cin && !cout && d > cin) { cout = d; fill(); draw(); closeT = setTimeout(close, 900); }
+    else { cin = d; cout = null; fill(); draw(); const st = $(".st-out", root); st.classList.remove("pulse"); void st.offsetWidth; st.classList.add("pulse"); }
+  });
+  months.addEventListener("mouseover", (e) => {
+    const b = e.target.closest("button[data-d]");
+    $$(".pv", months).forEach((x) => x.classList.remove("pv"));
+    if (!b || !cin || cout || !b.classList.contains("can-out")) return;
+    $$("button[data-d]", months).forEach((x) => { if (x.dataset.d > cin && x.dataset.d <= b.dataset.d) x.classList.add("pv"); });
+  });
+  months.addEventListener("mouseleave", () => $$(".pv", months).forEach((x) => x.classList.remove("pv")));
+  const step = (k) => { m += k * count(); while (m > 11) { m -= 12; y++; } while (m < 0) { m += 12; y--; } draw(); };
+  $(".cal-prev", root).onclick = () => step(-1);
+  $(".cal-next", root).onclick = () => step(1);
+  clr.onclick = () => { clearTimeout(closeT); cin = null; cout = null; fill(); draw(); };
+  ok.onclick = close;
+  $(".dp-x", root).onclick = close;
+  dp.addEventListener("click", (e) => { if (e.target === dp) close(); });
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && !dp.hidden) close(); });
+  let w = innerWidth; addEventListener("resize", () => { if ((w <= 700) !== (innerWidth <= 700)) { w = innerWidth; if (!dp.hidden) draw(); } });
+})();
 
 // ---------- contact form -> WhatsApp ----------
-const now0 = new Date(), today = iso(Date.UTC(now0.getFullYear(), now0.getMonth(), now0.getDate()));
-$$('.form input[type=date]').forEach((d) => (d.min = today));
-$("#cin").addEventListener("change", (e) => { $("#cout").min = e.target.value; });
 $(".form").addEventListener("submit", (e) => {
   e.preventDefault();
   const f = new FormData(e.target);

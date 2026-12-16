@@ -253,8 +253,8 @@
     <form class="form" novalidate>
       <label>שם<input name="name" autocomplete="name"></label>
       <label>מספר אורחים<input name="guests" type="number" min="1" inputmode="numeric"></label>
-      <label>תאריך הגעה<input type="date" name="cin" id="cin"></label>
-      <label>תאריך עזיבה<input type="date" name="cout" id="cout"></label>
+      <div class="lbl">תאריך הגעה<button type="button" class="date-field" data-dp="cin" aria-haspopup="dialog"><span>בחרו תאריך</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button><input type="hidden" name="cin" id="cin"></div>
+      <div class="lbl">תאריך עזיבה<button type="button" class="date-field" data-dp="cout" aria-haspopup="dialog"><span>בחרו תאריך</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button><input type="hidden" name="cout" id="cout"></div>
       <label class="full">הודעה<textarea name="msg"></textarea></label>
       <div class="send">
         <button class="btn-gold" type="submit">שליחה בוואטסאפ</button>
@@ -288,6 +288,27 @@
 <div class="a11y" role="group" aria-label="אפשרויות נגישות">
   <button data-cls="big-text" aria-pressed="false">הגדלת טקסט</button>
   <button data-cls="contrast" aria-pressed="false">ניגודיות גבוהה</button>
+</div>
+<div class="dp" role="dialog" aria-modal="true" aria-label="בחירת תאריכים" hidden>
+  <div class="dp-box cal">
+    <button type="button" class="dp-x" aria-label="סגירה">×</button>
+    <ol class="cal-steps" aria-live="polite">
+      <li class="st-in"><span>1</span><b>תאריך הגעה</b><small>בחרו יום</small></li>
+      <li class="st-out"><span>2</span><b>תאריך עזיבה</b><small>בחרו יום</small></li>
+    </ol>
+    <div class="cal-body">
+      <div class="cal-nav">
+        <button type="button" class="cal-prev" aria-label="החודש הקודם"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+        <button type="button" class="cal-next" aria-label="החודש הבא"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
+      </div>
+      <div class="cal-months"></div>
+    </div>
+    <div class="cal-sum" aria-live="polite"></div>
+    <div class="cal-actions">
+      <button type="button" class="btn-gold dp-ok" hidden>אישור</button>
+      <button type="button" class="btn-line cal-clear" hidden>ניקוי</button>
+    </div>
+  </div>
 </div>
 <div class="lb" role="dialog" aria-label="תמונה מוגדלת">
   <button class="x" aria-label="סגירה">×</button>
