@@ -11,7 +11,6 @@ css = re.sub(r"url\(\.\./fonts/([^)]+)\)",
              (d / "css/style.css").read_text())
 html = re.sub(r'<link rel="stylesheet" href="css/style\.css(\?v=[\w-]+)?">', lambda m: "<style>\n" + css + "\n</style>", html)
 html = re.sub(r'\s*<meta property="og:image"[^>]*>', "", html)
-html = html.replace("img/icon.svg", "data:image/svg+xml;base64," + b64(d / "img/icon.svg"))
 
 photos = {p.stem: "data:image/jpeg;base64," + b64(p) for p in sorted((d / "img/photos").glob("*.jpg"))}
 main = (d / "js/main.js").read_text()
